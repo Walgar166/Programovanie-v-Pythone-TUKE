@@ -14,6 +14,22 @@ type PythonCommand = {
 const errors: string[] = [];
 const warnings: string[] = [];
 
+const TKINTER_SHIM_DIR = path.join(process.cwd(), "web", "src", "lib", "python-runner");
+
+// Runs a file as __main__ with the editor's tkinter first on sys.path; reaching mainloop() is a success.
+const PLAYGROUND_RUNNER = [
+  "import runpy",
+  "import sys",
+  "shim, path = sys.argv[1], sys.argv[2]",
+  "sys.path.insert(0, shim)",
+  "sys.argv = [path]",
+  "try:",
+  "    runpy.run_path(path, run_name='__main__')",
+  "except BaseException as error:",
+  "    if type(error).__name__ != '_MainloopStarted':",
+  "        raise"
+].join("\n");
+
 validateWeeks();
 validatePresentations();
 validateExercises();
@@ -199,7 +215,9 @@ function validatePlaygroundFiles(python: PythonCommand) {
         }
 
         // -I isolates the run from the project; -X utf8 keeps Unicode output working on Windows consoles.
-        const result = spawnSync(python.command, [...python.args, "-I", "-X", "utf8", filePath], {
+        // The editor's simplified tkinter is imported instead of the real one, so GUI exercises
+        // end at mainloop() like in the browser instead of opening a window.
+        const result = spawnSync(python.command, [...python.args, "-I", "-X", "utf8", "-c", PLAYGROUND_RUNNER, TKINTER_SHIM_DIR, filePath], {
           cwd: workDir,
           encoding: "utf8",
           timeout: 10000

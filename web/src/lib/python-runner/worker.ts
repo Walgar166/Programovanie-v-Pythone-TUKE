@@ -2,7 +2,10 @@
 // Running Python off the main thread keeps the page responsive; an endless loop
 // can be stopped by terminating this worker from runner.ts.
 
-import { OUTPUT_LIMIT, type RunnerRequest, type RunnerResponse } from "./protocol";
+import { OUTPUT_LIMIT, type GuiEvent, type RunMessages, type RunnerRequest, type RunnerResponse, type RunStatus } from "./protocol";
+import tkinterInit from "./tkinter/__init__.py?raw";
+import tkinterMessagebox from "./tkinter/messagebox.py?raw";
+import tkinterTtk from "./tkinter/ttk.py?raw";
 
 type StreamHandler = { write: (buffer: Uint8Array) => number; isatty?: boolean };
 
@@ -12,6 +15,7 @@ type PyodideInterface = {
   version: string;
   runPython: (code: string) => unknown;
   globals: { get: (name: string) => unknown };
+  FS: { mkdirTree: (path: string) => void; writeFile: (path: string, data: string) => void };
   setStdout: (options: StreamHandler) => void;
   setStderr: (options: StreamHandler) => void;
 };
@@ -28,6 +32,15 @@ type WorkerScope = {
 
 const scope = self as unknown as WorkerScope;
 
+// The simplified tkinter for the browser (./tkinter/) is installed ahead of the
+// standard library, so "import tkinter" in student code loads it.
+const SHIM_DIR = "/home/pyodide/shim";
+const SHIM_FILES: Record<string, string> = {
+  "tkinter/__init__.py": tkinterInit,
+  "tkinter/messagebox.py": tkinterMessagebox,
+  "tkinter/ttk.py": tkinterTtk
+};
+
 // Runs one student program in a fresh `__main__` namespace and prints the
 // traceback without the frame of this helper, so the output looks like `python main.py`.
 // Before every run the working directory of Pyodide's in-memory file system is
@@ -43,6 +56,7 @@ import traceback
 
 FILENAME = "main.py"
 WORKSPACE = "/home/pyodide/workspace"
+sys.path.insert(0, "${SHIM_DIR}")
 
 
 def _prepare_workspace(files_json):
@@ -58,11 +72,29 @@ def _prepare_workspace(files_json):
     sys.argv = [FILENAME]
 
 
-def _course_run(source, input_message, files_json):
+def _print_traceback(error):
+    report = traceback.TracebackException.from_exception(error)
+    report.stack = traceback.StackSummary.from_list(
+        [frame for frame in report.stack if frame.filename == FILENAME]
+    )
+    print("".join(report.format()), end="", file=sys.stderr)
+
+
+def _reset_tkinter(messages):
+    import tkinter
+
+    tkinter._reset()
+    tkinter.UNSUPPORTED_MESSAGE = messages["tkUnsupported"]
+
+
+def _course_run(source, messages_json, files_json):
+    messages = json.loads(messages_json)
+
     def _input(prompt=""):
-        raise RuntimeError(input_message)
+        raise RuntimeError(messages["input"])
 
     _prepare_workspace(files_json)
+    _reset_tkinter(messages)
     # Lets tracebacks show the offending source lines, as with a real file.
     linecache.cache[FILENAME] = (len(source), None, source.splitlines(True), FILENAME)
     namespace = {"__name__": "__main__", "input": _input}
@@ -73,26 +105,48 @@ def _course_run(source, input_message, files_json):
         # Same as the python command: a text code is printed, a non-zero number only fails the run.
         sys.stdout.flush()
         if error.code is None or error.code == 0:
-            return True
+            return "ok"
         if not isinstance(error.code, int):
             print(error.code, file=sys.stderr)
-        return False
+        return "error"
     except BaseException as error:
         sys.stdout.flush()
-        report = traceback.TracebackException.from_exception(error)
-        report.stack = traceback.StackSummary.from_list(
-            [frame for frame in report.stack if frame.filename == FILENAME]
-        )
-        print("".join(report.format()), end="", file=sys.stderr)
-        return False
+        if type(error).__name__ == "_MainloopStarted":
+            return "gui"
+        _print_traceback(error)
+        return "error"
     finally:
         sys.stdout.flush()
         sys.stderr.flush()
-    return True
+    return "ok"
+
+
+def _course_gui_tree():
+    import tkinter
+
+    return tkinter._serialize()
+
+
+def _course_gui_event(event_json):
+    import tkinter
+
+    try:
+        tkinter._dispatch(event_json)
+    except BaseException as error:
+        # Like Tk: an exception in a callback is reported and the window keeps running.
+        sys.stdout.flush()
+        print("Exception in Tkinter callback", file=sys.stderr)
+        _print_traceback(error)
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    return tkinter._serialize()
 `;
 
 let pyodide: PyodideInterface | undefined;
 let runProgram: PyProxyFunction | undefined;
+let guiTree: PyProxyFunction | undefined;
+let guiEvent: PyProxyFunction | undefined;
 let currentRunId = 0;
 let forwardedChars = 0;
 let truncated = false;
@@ -130,8 +184,15 @@ async function init(indexURL: string) {
     pyodide = await module.loadPyodide({ indexURL });
     pyodide.setStdout(streamHandler("stdout"));
     pyodide.setStderr(streamHandler("stderr"));
+    for (const [path, content] of Object.entries(SHIM_FILES)) {
+      const fullPath = `${SHIM_DIR}/${path}`;
+      pyodide.FS.mkdirTree(fullPath.slice(0, fullPath.lastIndexOf("/")));
+      pyodide.FS.writeFile(fullPath, content);
+    }
     pyodide.runPython(RUN_HELPER);
     runProgram = pyodide.globals.get("_course_run") as PyProxyFunction;
+    guiTree = pyodide.globals.get("_course_gui_tree") as PyProxyFunction;
+    guiEvent = pyodide.globals.get("_course_gui_event") as PyProxyFunction;
 
     const pythonVersion = String(pyodide.runPython("import sys; sys.version.split()[0]"));
     post({ type: "ready", pythonVersion });
@@ -140,29 +201,40 @@ async function init(indexURL: string) {
   }
 }
 
-function run(id: number, code: string, inputMessage: string, files: Record<string, string>) {
-  if (!runProgram) {
-    post({ type: "done", id, ok: false });
-    return;
-  }
-
+function beginOutput(id: number) {
   currentRunId = id;
   forwardedChars = 0;
   truncated = false;
+}
 
-  let ok = false;
+function run(id: number, code: string, messages: RunMessages, files: Record<string, string>) {
+  if (!runProgram) {
+    post({ type: "done", id, status: "error" });
+    return;
+  }
+
+  beginOutput(id);
+  let status: RunStatus = "error";
   try {
-    ok = runProgram(code, inputMessage, JSON.stringify(files)) === true;
+    status = String(runProgram(code, JSON.stringify(messages), JSON.stringify(files))) as RunStatus;
   } catch (error) {
     // Errors are normally printed by the Python helper; this is a last-resort fallback.
     post({ type: "output", id, stream: "stderr", text: `${error instanceof Error ? error.message : String(error)}\n` });
   }
 
-  post({ type: "done", id, ok });
+  if (status === "gui" && guiTree) post({ type: "gui", id, tree: String(guiTree()) });
+  post({ type: "done", id, status });
+}
+
+function handleGuiEvent(id: number, event: GuiEvent) {
+  if (!guiEvent || id !== currentRunId) return;
+  // Output of callbacks continues in the same output area, with the same size limit.
+  post({ type: "gui", id, tree: String(guiEvent(JSON.stringify(event))) });
 }
 
 scope.addEventListener("message", (event) => {
   const message = event.data;
   if (message.type === "init") void init(message.indexURL);
-  if (message.type === "run") run(message.id, message.code, message.inputMessage, message.files);
+  if (message.type === "run") run(message.id, message.code, message.messages, message.files);
+  if (message.type === "gui-event") handleGuiEvent(message.id, message.event);
 });

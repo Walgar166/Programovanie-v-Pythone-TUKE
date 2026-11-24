@@ -121,6 +121,13 @@ export const uiTranslations = {
     sk: "Python sa nepodarilo načítať. Skontrolujte pripojenie na internet a skúste to znova.",
     en: "Python could not be loaded. Check your internet connection and try again."
   },
+  "playground.guiOpen": { sk: "Okno aplikácie je otvorené", en: "The application window is open" },
+  "playground.guiClosed": { sk: "Okno aplikácie bolo zatvorené", en: "The application window was closed" },
+  "playground.closeWindow": { sk: "Zavrieť okno", en: "Close window" },
+  "playground.tkUnsupported": {
+    sk: "{name} online editor nepodporuje. Program spustite lokálne príkazom python.",
+    en: "{name} is not supported in the online editor. Run the program locally with python."
+  },
   "playground.inputUnsupported": {
     sk: "input() v editore na stránke nie je podporovaný. Vstupné dáta zapíšte priamo do kódu.",
     en: "input() is not supported in the in-page editor. Put the input data directly in the code."

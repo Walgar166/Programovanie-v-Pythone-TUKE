@@ -1521,6 +1521,215 @@ pre {
   color: #9cdcfe;
 }
 
+/* Window of the simplified browser tkinter (tk-window.ts).
+   Neutral desktop-like widgets; the body can be resized to test grid weights. */
+.playground__window {
+  margin-top: 14px;
+}
+
+.playground__window[hidden] {
+  display: none;
+}
+
+.tk-window {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  border: 1px solid #9aa6b5;
+  border-radius: 6px;
+  background: #f3f4f6;
+  color: #111827;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.tk-window__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid #c8d0da;
+  border-radius: 6px 6px 0 0;
+  background: #e5e9ef;
+}
+
+.tk-window__title {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tk-window__close {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tk-window__close:hover,
+.tk-window__close:focus-visible {
+  border-color: #9aa6b5;
+  background: #ffffff;
+}
+
+.tk-window__body {
+  min-width: 260px;
+  min-height: 60px;
+  max-width: 100%;
+  overflow: auto;
+  resize: both;
+}
+
+.tk-window__body > .tk-root {
+  min-width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.tk-frame,
+.tk-root {
+  min-width: 0;
+}
+
+.tk-labelframe {
+  margin: 0;
+  padding: 6px 8px 8px;
+  border: 1px solid #b8c1cc;
+  border-radius: 3px;
+}
+
+.tk-labelframe legend {
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.tk-label {
+  white-space: pre;
+}
+
+.tk-button {
+  padding: 3px 12px;
+  border: 1px solid #9aa6b5;
+  border-radius: 3px;
+  background: #fdfdfe;
+  color: #111827;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-button:hover:not(:disabled) {
+  background: #e8eef6;
+}
+
+.tk-button:active:not(:disabled) {
+  background: #d7e0eb;
+}
+
+.tk-button:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.tk-entry {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 3px 5px;
+  border: 1px solid #9aa6b5;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+}
+
+.tk-entry:focus,
+.tk-listbox:focus,
+.tk-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.tk-listbox {
+  min-width: 20ch;
+  box-sizing: border-box;
+  padding: 2px 0;
+  overflow-y: auto;
+  border: 1px solid #9aa6b5;
+  border-radius: 2px;
+  background: #ffffff;
+  line-height: 1.45;
+}
+
+.tk-listbox__row {
+  padding: 0 6px;
+  white-space: pre;
+  cursor: default;
+  user-select: none;
+}
+
+.tk-listbox__row.is-selected {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tk-checkbutton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk-window__dialog {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.tk-window__dialog[hidden] {
+  display: none;
+}
+
+.tk-window__message {
+  max-width: min(320px, 90%);
+  padding: 14px 16px;
+  border: 1px solid #9aa6b5;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.tk-window__message--warning {
+  border-left-color: #b7791f;
+}
+
+.tk-window__message--error {
+  border-left-color: var(--bad);
+}
+
+.tk-window__message p {
+  margin: 6px 0 12px;
+}
+
+.tk-window__message button {
+  padding: 3px 14px;
+  border: 1px solid #9aa6b5;
+  border-radius: 3px;
+  background: #fdfdfe;
+  font: inherit;
+  cursor: pointer;
+}
+
 .playground__actions {
   display: flex;
   flex-wrap: wrap;

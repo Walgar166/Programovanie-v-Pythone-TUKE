@@ -74,6 +74,8 @@ const id = `exercise-${exercise}-task-${task}`;
     }
   </div>
 
+  <div class="playground__window" data-playground-window hidden></div>
+
   <pre class="playground__output" data-playground-output aria-live="polite" hidden></pre>
 
   {
@@ -99,6 +101,7 @@ const id = `exercise-${exercise}-task-${task}`;
 <script>
   import { highlightPython } from "../lib/python-runner/python-syntax";
   import { getPythonRunner, type RunResult } from "../lib/python-runner/runner";
+  import { TkWindow } from "../lib/python-runner/tk-window";
 
   type Language = "sk" | "en";
   type I18nApi = {
@@ -234,6 +237,31 @@ const id = `exercise-${exercise}-task-${task}`;
     const starter = JSON.parse(starterSource.textContent ?? "{}") as Record<Language, string>;
     const workspaceSource = root.querySelector<HTMLScriptElement>("[data-playground-workspace]");
     const workspace = JSON.parse(workspaceSource?.textContent || "{}") as Record<string, string>;
+    const windowContainer = root.querySelector<HTMLElement>("[data-playground-window]");
+    let running = false;
+    let tkWindow: TkWindow | undefined;
+
+    const markWindowClosed = () => {
+      if (running) return;
+      setTranslated(status, "playground.guiClosed");
+      status.dataset.state = "";
+    };
+
+    // The window of a tkinter program; created on the first program that reaches mainloop().
+    const getWindow = () => {
+      if (!tkWindow && windowContainer) {
+        tkWindow = new TkWindow(
+          windowContainer,
+          { close: t("playground.closeWindow"), ok: "OK" },
+          (event) => runner.sendGuiEvent(owner, event),
+          () => {
+            runner.releaseGui(owner);
+            markWindowClosed();
+          }
+        );
+      }
+      return tkWindow;
+    };
     const isStarter = (code: string) => code === starter.sk || code === starter.en;
     let saveTimer: number | undefined;
     let escapePressed = false;
@@ -299,7 +327,11 @@ const id = `exercise-${exercise}-task-${task}`;
     };
 
     const showResult = (result: RunResult) => {
-      if (result.status === "ok" || result.status === "error") {
+      if (result.status === "gui") {
+        setTranslated(status, "playground.guiOpen");
+        status.dataset.state = "ok";
+        if (!output.textContent) output.hidden = true;
+      } else if (result.status === "ok" || result.status === "error") {
         if (!output.textContent) appendNote("playground.noOutput");
         setTranslated(status, result.status === "ok" ? "playground.finished" : "playground.failed");
         status.dataset.state = result.status;
@@ -318,17 +350,29 @@ const id = `exercise-${exercise}-task-${task}`;
 
     const run = async () => {
       if (runner.state === "loading" || runner.state === "running") return;
+      running = true;
       saveDraft();
+      tkWindow?.close();
       output.replaceChildren();
       output.hidden = false;
       status.dataset.state = "";
       setTranslated(status, runner.state === "ready" ? "playground.running" : "playground.loading");
       syncButtons();
 
-      const result = await runner.run(owner, editor.value, t("playground.inputUnsupported"), workspace, {
-        onOutput: appendOutput,
-        onTruncated: () => appendNote("playground.truncated")
+      const messages = { input: t("playground.inputUnsupported"), tkUnsupported: t("playground.tkUnsupported") };
+      const result = await runner.run(owner, editor.value, messages, workspace, {
+        onOutput: (stream, text) => {
+          output.hidden = false;
+          appendOutput(stream, text);
+        },
+        onTruncated: () => appendNote("playground.truncated"),
+        onGui: (tree) => getWindow()?.update(tree),
+        onGuiClosed: () => {
+          tkWindow?.close();
+          markWindowClosed();
+        }
       });
+      running = false;
       showResult(result);
       syncButtons();
     };

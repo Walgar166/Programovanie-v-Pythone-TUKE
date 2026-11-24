@@ -45,6 +45,8 @@ exercises/exercise-XX/playground/workspace.json           voliteľné testovacie
   -> web/src/components/PythonPlayground.astro             editor, tlačidlá, výstup
   -> web/src/lib/python-runner/runner.ts                   jeden zdieľaný interpreter na stránku
   -> web/src/lib/python-runner/worker.ts                   Pyodide vo Web Workeri
+  -> web/src/lib/python-runner/tkinter/                    zjednodušený tkinter pre prehliadač
+  -> web/src/lib/python-runner/tk-window.ts                vykreslenie okna tkinter programu
 ```
 
 Použitie v stránke cvičenia, na konci sekcie úlohy:
@@ -61,6 +63,10 @@ Rozhodnutia:
 - `input()` nie je podporovaný; vstupné dáta sú priamo v kóde úlohy.
 - Program beží v pracovnom priečinku virtuálneho súborového systému Pyodide (`/home/pyodide/workspace`), ktorý sa pred každým spustením vytvorí nanovo. Ak cvičenie pracuje so súbormi, `playground/workspace.json` určí, ktoré cesty z `exercises/exercise-XX/` sa doň skopírujú, napr. `{ "copy": ["subory"] }` v Cvičení 02. Ide o tie isté testovacie dáta ako v starter ZIP, presuny v editore nemenia súbory na disku študenta a validácia spúšťa kód editora s rovnakou kópiou.
 - Príkazový riadok v editore nie je. Úlohy s `argparse` volajú `parse_args()` so zoznamom argumentov, napr. `parse_args(["subory", "--vykonat"])`.
+- Skutočný `tkinter` je väzba na Tcl/Tk a v prehliadači nefunguje. Editor preto pred štandardnou knižnicou načíta vlastný modul `tkinter` (`web/src/lib/python-runner/tkinter/`) s rovnakými názvami pre podmnožinu z prednášky 03: `Tk`, `Frame`, `LabelFrame`, `Label`, `Button`, `Entry`, `Listbox`, `Checkbutton`, premenné `StringVar` a spol., `grid()`, `pack()`, `columnconfigure()`, `command=`, `bind()` pre `<Return>`, výber a klik, `after()` a `messagebox.show*()`. Widgety iba uchovávajú stav; `tk-window.ts` z neho vykreslí okno pod editorom a akcie používateľa posiela späť ako udalosti, ktoré volajú callbacky v Pythone.
+- `mainloop()` neblokuje: ukončí skript a okno zostane interaktívne, kým ho používateľ nezatvorí alebo nespustí iný program. Kód za `mainloop()` sa preto nevykoná, podobne ako v skutočnej aplikácii pred zatvorením okna.
+- Nepodporované časti (`Canvas`, `Text`, `place()`, `messagebox.ask*()` a ďalšie) skončia chybou `NotImplementedError` s vysvetlením. Výslednú GUI aplikáciu treba vždy overiť aj lokálne so skutočným `tkinter`.
+- Validácia spúšťa kód editora s tým istým zjednodušeným `tkinter`, takže GUI úlohy skončia pri `mainloop()` bez otvorenia okna.
 - Editor vie zobraziť vzorové riešenie tlačidlom „Zobraziť riešenie“, ak v `playground/` existuje `solution_YY.{sk,en}.py`. Momentálne je to vypnuté: riešenia Cvičenia 01 sú iba lokálne v neverejnom `solutions/exercise-01/` (ignorované Gitom), takže sa tlačidlo nezobrazí. Zapnúť sa dá presunutím týchto súborov späť do `playground/`, ak to vyučujúci schváli.
 - Rozpracovaný kód sa ukladá iba do `localStorage` (`python-course.exercise.XX.task.YY.code`). Nezmenený začiatočný kód sa pri prepnutí jazyka prepne na druhú jazykovú verziu.
 

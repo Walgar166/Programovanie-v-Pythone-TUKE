@@ -1,6 +1,7 @@
 ---
 import { getExerciseBySlug } from "@shared/exercises";
 import LocalizedText from "../../components/LocalizedText.astro";
+import PythonPlayground from "../../components/PythonPlayground.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const exercise = getExerciseBySlug("03-gui-event-driven");
@@ -38,6 +39,18 @@ const descriptionEn = exercise.translations?.en?.description ?? exercise.descrip
         <LocalizedText
           sk="Pred začiatkom overte, že príkaz python todo_app.py otvorí prázdne okno. Zadanie opisuje požadované správanie a kontrolné stavy; návrh funkcií a prepojenie widgetov vytvorte sami podľa prednášky a dokumentácie."
           en="Before starting, verify that python todo_app.py opens an empty window. The worksheet specifies required behaviour and observable states; design the functions and widget connections yourself using the lecture and documentation."
+        />
+      </p>
+      <p>
+        <LocalizedText
+          sk="Každá úloha má na konci Python online editor, do ktorého píšete riešenie a spúšťate ho priamo na stránke. Beží v prehliadači cez Pyodide, teda CPython skompilovaný do WebAssembly, a nič sa neodosiela na server. Prvé spustenie stiahne interpreter, preto chvíľu trvá. Rozpracovaný kód sa ukladá iba v tomto prehliadači. Editor slúži na skúšanie; odovzdávajú sa vlastné .py súbory."
+          en="Each task ends with an online Python editor where you write your solution and run it directly on the page. It runs in the browser through Pyodide, which is CPython compiled to WebAssembly, and nothing is sent to a server. The first run downloads the interpreter, so it takes a moment. Your draft code is stored only in this browser. The editor is for experimenting; you still submit your own .py files."
+        />
+      </p>
+      <p>
+        <LocalizedText
+          sk={`Prehliadač nemá prístup k oknám operačného systému, preto editor namiesto skutočného tkinter používa jeho zjednodušenú verziu. Podporuje widgety z prednášky (Tk, Label, Entry, Button, Listbox, Frame, Checkbutton), rozloženie grid() a pack(), command=, bind("<Return>") a messagebox.showinfo(). Po zavolaní root.mainloop() sa okno aplikácie zobrazí pod editorom a dá sa ovládať myšou aj klávesnicou. Vzhľad okna sa od skutočného Tk líši a nepodporované časti tkinter skončia chybou s vysvetlením. Výslednú aplikáciu preto overte aj lokálne príkazom python todo_app.py.`}
+          en={`The browser has no access to operating-system windows, so instead of the real tkinter the editor uses a simplified version of it. It supports the widgets from the lecture (Tk, Label, Entry, Button, Listbox, Frame, Checkbutton), the grid() and pack() layouts, command=, bind("<Return>") and messagebox.showinfo(). After root.mainloop() is called, the application window appears below the editor and can be used with the mouse and keyboard. The window looks different from real Tk, and unsupported parts of tkinter end with an explanatory error. Therefore also verify the final application locally with python todo_app.py.`}
         />
       </p>
     </section>
@@ -83,6 +96,7 @@ Nesplnené: 0`}</code></pre>
 [Done]                    [Delete]
 Incomplete: 0`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="01" />
     </section>
 
     <section class="worksheet-task">
@@ -110,6 +124,7 @@ Click: Add
 List:
 Submit assignment`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="02" />
     </section>
 
     <section class="worksheet-task">
@@ -135,6 +150,7 @@ Vstup po pridaní: prázdny`}</code></pre>
 
 Input after adding: empty`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="03" />
     </section>
 
     <section class="worksheet-task">
@@ -158,6 +174,7 @@ Prázdny vstup:  0 nových úloh`}</code></pre>
 Enter:      1 new task
 Empty input: 0 new tasks`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="04" />
     </section>
 
     <section class="worksheet-task">
@@ -187,6 +204,7 @@ List:
 [ ] Submit assignment
 [x] Review callbacks`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="05" />
     </section>
 
     <section class="worksheet-task">
@@ -210,6 +228,7 @@ Druhý riadok vybraný      → pracuje sa s indexom 1`}</code></pre>
 No selection + Delete → no change
 Second row selected   → operate on index 1`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="06" />
     </section>
 
     <section class="worksheet-task">
@@ -233,6 +252,7 @@ Second row selected   → operate on index 1`}</code></pre>
 1st click: [x] Submit assignment
 2nd click: [ ] Submit assignment`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="07" />
     </section>
 
     <section class="worksheet-task">
@@ -262,6 +282,7 @@ Po odstránení prvého riadka:
 After deleting the first row:
 [x] Review callbacks`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="08" />
     </section>
 
     <section class="worksheet-task">
@@ -289,6 +310,7 @@ complete A    → Incomplete: 1
 delete B      → Incomplete: 0
 toggle A back → Incomplete: 1`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="09" />
     </section>
 
     <section class="worksheet-task">
@@ -320,6 +342,7 @@ toggle A back → Incomplete: 1`}</code></pre>
 5. Add D with Enter.
 6. [ ] B and [ ] D remain and Incomplete: 2.`}</code></pre>
       </div>
+      <PythonPlayground exercise="03" task="10" />
     </section>
 
     <section class="worksheet-section">
