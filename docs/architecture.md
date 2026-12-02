@@ -67,6 +67,9 @@ Rozhodnutia:
 - `mainloop()` neblokuje: ukončí skript a okno zostane interaktívne, kým ho používateľ nezatvorí alebo nespustí iný program. Kód za `mainloop()` sa preto nevykoná, podobne ako v skutočnej aplikácii pred zatvorením okna.
 - Nepodporované časti (`Canvas`, `Text`, `place()`, `messagebox.ask*()` a ďalšie) skončia chybou `NotImplementedError` s vysvetlením. Výslednú GUI aplikáciu treba vždy overiť aj lokálne so skutočným `tkinter`.
 - Validácia spúšťa kód editora s tým istým zjednodušeným `tkinter`, takže GUI úlohy skončia pri `mainloop()` bez otvorenia okna.
+- Pracovný priečinok je na `sys.path`, takže kód editora môže importovať súbory projektu skopírované cez `workspace.json`, napr. `from app.models import Shipment` v Cvičení 04 (`{ "copy": ["app"] }`). Moduly z pracovného priečinka sa pri každom spustení načítajú nanovo.
+- Program beží ako skutočný modul `__main__`, preto `unittest.main()` nájde testy v kóde editora. Zlyhaný test skončí ako chyba programu, rovnako ako `python -m unittest`.
+- `breakpoint()` v editore program nezastaví, lebo interaktívny `pdb` čaká na príkazy z klávesnice. Namiesto toho vypíše riadok, funkciu a hodnoty lokálnych premenných a program pokračuje.
 - Editor vie zobraziť vzorové riešenie tlačidlom „Zobraziť riešenie“, ak v `playground/` existuje `solution_YY.{sk,en}.py`. Momentálne je to vypnuté: riešenia Cvičenia 01 sú iba lokálne v neverejnom `solutions/exercise-01/` (ignorované Gitom), takže sa tlačidlo nezobrazí. Zapnúť sa dá presunutím týchto súborov späť do `playground/`, ak to vyučujúci schváli.
 - Rozpracovaný kód sa ukladá iba do `localStorage` (`python-course.exercise.XX.task.YY.code`). Nezmenený začiatočný kód sa pri prepnutí jazyka prepne na druhú jazykovú verziu.
 

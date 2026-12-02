@@ -6,6 +6,8 @@ export type RunMessages = {
   input: string;
   /** Error raised by unsupported tkinter features; `{name}` is replaced by the feature. */
   tkUnsupported: string;
+  /** Printed by breakpoint(); `{line}` and `{function}` are replaced. */
+  breakpoint: string;
 };
 
 /** A user action in the simplified tkinter window, together with the current widget values. */

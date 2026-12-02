@@ -18,10 +18,12 @@ const TKINTER_SHIM_DIR = path.join(process.cwd(), "web", "src", "lib", "python-r
 
 // Runs a file as __main__ with the editor's tkinter first on sys.path; reaching mainloop() is a success.
 const PLAYGROUND_RUNNER = [
+  "import os",
   "import runpy",
   "import sys",
   "shim, path = sys.argv[1], sys.argv[2]",
   "sys.path.insert(0, shim)",
+  "sys.path.insert(0, os.getcwd())",
   "sys.argv = [path]",
   "try:",
   "    runpy.run_path(path, run_name='__main__')",

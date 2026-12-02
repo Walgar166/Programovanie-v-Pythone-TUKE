@@ -359,7 +359,11 @@ const id = `exercise-${exercise}-task-${task}`;
       setTranslated(status, runner.state === "ready" ? "playground.running" : "playground.loading");
       syncButtons();
 
-      const messages = { input: t("playground.inputUnsupported"), tkUnsupported: t("playground.tkUnsupported") };
+      const messages = {
+        input: t("playground.inputUnsupported"),
+        tkUnsupported: t("playground.tkUnsupported"),
+        breakpoint: t("playground.breakpoint")
+      };
       const result = await runner.run(owner, editor.value, messages, workspace, {
         onOutput: (stream, text) => {
           output.hidden = false;

@@ -1,6 +1,7 @@
 ---
 import { getExerciseBySlug } from "@shared/exercises";
 import LocalizedText from "../../components/LocalizedText.astro";
+import PythonPlayground from "../../components/PythonPlayground.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const exercise = getExerciseBySlug("04-testovanie-debugging-kvalita");
@@ -37,6 +38,32 @@ const descriptionEn = exercise.translations?.en?.description ?? exercise.descrip
 python -m unittest discover -s tests -v`}</code></pre>
       <p data-lang="sk">Používajte iba štandardnú knižnicu Pythonu. Testy píšte cez <code>unittest</code>.</p>
       <p data-lang="en" hidden>Use only the Python standard library. Write tests with <code>unittest</code>.</p>
+      <p data-lang="sk">
+        Každá úloha má na konci Python online editor, do ktorého píšete riešenie a spúšťate ho priamo na stránke.
+        Beží v prehliadači cez Pyodide, teda CPython skompilovaný do WebAssembly, a nič sa neodosiela na server.
+        Prvé spustenie stiahne interpreter, preto chvíľu trvá. Rozpracovaný kód sa ukladá iba v tomto prehliadači.
+        Editor slúži na skúšanie; odovzdávajú sa vlastné <code>.py</code> súbory.
+      </p>
+      <p data-lang="en" hidden>
+        Each task ends with an online Python editor where you write your solution and run it directly on the page.
+        It runs in the browser through Pyodide, which is CPython compiled to WebAssembly, and nothing is sent to a server.
+        The first run downloads the interpreter, so it takes a moment. Your draft code is stored only in this browser.
+        The editor is for experimenting; you still submit your own <code>.py</code> files.
+      </p>
+      <p data-lang="sk">
+        Editor má k dispozícii súbory projektu <code>app/</code> zo startera, takže funguje napríklad
+        <code>from app.models import Shipment</code>. Funkcia, ktorú v úlohe testujete a opravujete, je v editore
+        skopírovaná aj s chybami, aby ste ju mohli meniť na jednom mieste. Testy spustí <code>unittest.main()</code>
+        na konci kódu. <code>breakpoint()</code> v editore program nezastaví, iba vypíše riadok a hodnoty lokálnych
+        premenných; interaktívny debugger <code>pdb</code> vyskúšajte lokálne.
+      </p>
+      <p data-lang="en" hidden>
+        The editor has the starter's project files in <code>app/</code>, so for example
+        <code>from app.models import Shipment</code> works. The function you test and fix in a task is copied into the
+        editor together with its defects, so you can change it in one place. <code>unittest.main()</code> at the end of
+        the code runs the tests. In the editor, <code>breakpoint()</code> does not pause the program; it only prints the
+        line and the values of local variables. Try the interactive <code>pdb</code> debugger locally.
+      </p>
     </section>
 
     <section class="worksheet-section">
@@ -71,6 +98,7 @@ PK-002;EU;0.8;yes`}</code></pre>
         <pre class="expected-output"><code>PK-001;SK;2.5;no</code></pre>
         <p>Write a short bug report with the input, exact steps, expected result and actual result. Do not fix the code yet.</p>
       </div>
+      <PythonPlayground exercise="04" task="01" />
     </section>
 
     <section class="worksheet-task">
@@ -93,6 +121,7 @@ PK-002;EU;0.8;yes`}</code></pre>
           <li>the test name should describe behaviour, not a source-code line.</li>
         </ul>
       </div>
+      <PythonPlayground exercise="04" task="02" />
     </section>
 
     <section class="worksheet-task">
@@ -117,6 +146,7 @@ PK-002;EU;0.8;yes`}</code></pre>
         </ul>
         <p>Design at least five test cases. Do not combine unrelated failure reasons into one unreadable test.</p>
       </div>
+      <PythonPlayground exercise="04" task="03" />
     </section>
 
     <section class="worksheet-task">
@@ -139,6 +169,7 @@ express                    výsledok × 1.5`}</code></pre>
 express                    result × 1.5`}</code></pre>
         <p>Cover values just below, exactly on and just above each boundary. Round the result to two decimal places.</p>
       </div>
+      <PythonPlayground exercise="04" task="04" />
     </section>
 
     <section class="worksheet-task">
@@ -151,6 +182,7 @@ express                    result × 1.5`}</code></pre>
         <p>An invalid weight is <code>0</code>, a negative value or a value above <code>20</code> kg. Only <code>SK</code> and <code>EU</code> are valid zones.</p>
         <p>Write tests that check the specific exception type. Adjust the implementation so every public-contract violation raises <code>ValueError</code>, not an accidental internal exception.</p>
       </div>
+      <PythonPlayground exercise="04" task="05" />
     </section>
 
     <section class="worksheet-task">
@@ -173,6 +205,7 @@ express                    result × 1.5`}</code></pre>
           <li>round the total to two decimal places.</li>
         </ul>
       </div>
+      <PythonPlayground exercise="04" task="06" />
     </section>
 
     <section class="worksheet-task">
@@ -195,6 +228,7 @@ express                    result × 1.5`}</code></pre>
         </ul>
         <p>Write the empty-input test first and confirm the original defect. Keep this test as a regression test.</p>
       </div>
+      <PythonPlayground exercise="04" task="07" />
     </section>
 
     <section class="worksheet-task">
@@ -211,6 +245,7 @@ express                    result × 1.5`}</code></pre>
 
 ␠␠␠
 PK-002;EU;0.8;yes`}</code></pre>
+      <PythonPlayground exercise="04" task="08" />
     </section>
 
     <section class="worksheet-task">
@@ -235,6 +270,7 @@ PK-002;EU;0.8;yes`}</code></pre>
           <li>an empty batch must still produce an understandable report.</li>
         </ul>
       </div>
+      <PythonPlayground exercise="04" task="09" />
     </section>
 
     <section class="worksheet-task">
@@ -263,6 +299,7 @@ PK-002;EU;0.8;yes`}</code></pre>
       </div>
       <pre class="worksheet-code"><code>{`python -m unittest discover -s tests -v
 python -m compileall app`}</code></pre>
+      <PythonPlayground exercise="04" task="10" />
     </section>
 
     <section class="worksheet-section">

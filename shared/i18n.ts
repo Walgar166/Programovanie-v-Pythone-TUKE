@@ -128,6 +128,10 @@ export const uiTranslations = {
     sk: "{name} online editor nepodporuje. Program spustite lokálne príkazom python.",
     en: "{name} is not supported in the online editor. Run the program locally with python."
   },
+  "playground.breakpoint": {
+    sk: "breakpoint() na riadku {line} vo funkcii {function}: online editor program nezastaví, vypíše lokálne premenné:",
+    en: "breakpoint() at line {line} in {function}: the online editor does not pause the program; local variables:"
+  },
   "playground.inputUnsupported": {
     sk: "input() v editore na stránke nie je podporovaný. Vstupné dáta zapíšte priamo do kódu.",
     en: "input() is not supported in the in-page editor. Put the input data directly in the code."

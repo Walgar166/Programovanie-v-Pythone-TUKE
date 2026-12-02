@@ -53,10 +53,13 @@ import os
 import shutil
 import sys
 import traceback
+import types
 
 FILENAME = "main.py"
 WORKSPACE = "/home/pyodide/workspace"
 sys.path.insert(0, "${SHIM_DIR}")
+# Like "python main.py" in a project folder: modules next to the program can be imported.
+sys.path.insert(0, WORKSPACE)
 
 
 def _prepare_workspace(files_json):
@@ -70,14 +73,36 @@ def _prepare_workspace(files_json):
             file.write(content)
     os.chdir(WORKSPACE)
     sys.argv = [FILENAME]
+    # Project modules imported by a previous run are loaded again from the fresh files.
+    for name, module in list(sys.modules.items()):
+        if (getattr(module, "__file__", None) or "").startswith(WORKSPACE):
+            del sys.modules[name]
+
+
+def _is_student_frame(frame):
+    return frame.filename == FILENAME or frame.filename.startswith(WORKSPACE)
 
 
 def _print_traceback(error):
     report = traceback.TracebackException.from_exception(error)
     report.stack = traceback.StackSummary.from_list(
-        [frame for frame in report.stack if frame.filename == FILENAME]
+        [frame for frame in report.stack if _is_student_frame(frame)]
     )
     print("".join(report.format()), end="", file=sys.stderr)
+
+
+def _make_breakpoint(message):
+    # The editor cannot pause and wait for pdb commands, so breakpoint() reports
+    # where it would stop and the local variables at that point, then continues.
+    def _breakpoint(*args, **kwargs):
+        frame = sys._getframe(1)
+        sys.stdout.flush()
+        print(message.format(line=frame.f_lineno, function=frame.f_code.co_name))
+        for name, value in frame.f_locals.items():
+            if not name.startswith("__"):
+                print(f"    {name} = {value!r}")
+
+    return _breakpoint
 
 
 def _reset_tkinter(messages):
@@ -95,12 +120,18 @@ def _course_run(source, messages_json, files_json):
 
     _prepare_workspace(files_json)
     _reset_tkinter(messages)
+    sys.breakpointhook = _make_breakpoint(messages["breakpoint"])
     # Lets tracebacks show the offending source lines, as with a real file.
     linecache.cache[FILENAME] = (len(source), None, source.splitlines(True), FILENAME)
-    namespace = {"__name__": "__main__", "input": _input}
+    # A real __main__ module, so tools that look it up (unittest.main(), dataclasses) find the program.
+    module = types.ModuleType("__main__")
+    module.__file__ = FILENAME
+    module.__dict__["input"] = _input
+    original_main = sys.modules.get("__main__")
+    sys.modules["__main__"] = module
     try:
         code = compile(source, FILENAME, "exec")
-        exec(code, namespace)
+        exec(code, module.__dict__)
     except SystemExit as error:
         # Same as the python command: a text code is printed, a non-zero number only fails the run.
         sys.stdout.flush()
@@ -116,6 +147,7 @@ def _course_run(source, messages_json, files_json):
         _print_traceback(error)
         return "error"
     finally:
+        sys.modules["__main__"] = original_main
         sys.stdout.flush()
         sys.stderr.flush()
     return "ok"
