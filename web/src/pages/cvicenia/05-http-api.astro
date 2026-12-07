@@ -1,6 +1,7 @@
 ---
 import { getExerciseBySlug } from "@shared/exercises";
 import LocalizedText from "../../components/LocalizedText.astro";
+import PythonPlayground from "../../components/PythonPlayground.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const exercise = getExerciseBySlug("05-http-api");
@@ -43,6 +44,36 @@ python task_report.py --help`}</code></pre>
       <p><a href="/downloads/exercise-05-starter.zip" download><LocalizedText sk="Stiahnuť starter ZIP" en="Download starter ZIP" /></a></p>
       <p data-lang="sk">Starter obsahuje iba dátové modely, signatúry funkcií a offline fixtures. Spôsob implementácie si zvoľte sami.</p>
       <p data-lang="en" hidden>The starter contains only data models, function signatures and offline fixtures. Choose the implementation yourself.</p>
+      <p data-lang="sk">
+        Každá úloha má na konci Python online editor, do ktorého píšete riešenie a spúšťate ho priamo na stránke.
+        Beží v prehliadači cez Pyodide, teda CPython skompilovaný do WebAssembly. Prvé spustenie stiahne interpreter,
+        preto chvíľu trvá. Rozpracovaný kód sa ukladá iba v tomto prehliadači.
+        Editor slúži na skúšanie; odovzdáva sa vlastný <code>task_report.py</code>.
+      </p>
+      <p data-lang="en" hidden>
+        Each task ends with an online Python editor where you write your solution and run it directly on the page.
+        It runs in the browser through Pyodide, which is CPython compiled to WebAssembly. The first run downloads the
+        interpreter, so it takes a moment. Your draft code is stored only in this browser.
+        The editor is for experimenting; you still submit your own <code>task_report.py</code>.
+      </p>
+      <p data-lang="sk">
+        V editore funguje skutočný <code>httpx</code>, ktorý sa stiahne pri prvom spustení kódu s
+        <code>import httpx</code>. Requesty na JSONPlaceholder posiela prehliadač, preto editor potrebuje pripojenie
+        na internet. Hlavičku <code>User-Agent</code> prehliadač nahradí vlastnou. Offline fixtures
+        <code>sample_users.json</code> a <code>sample_todos.json</code> sú v editore vedľa programu. Príkazový riadok
+        v editore nie je, príkaz <code>python task_report.py report Bret</code> preto zodpovedá volaniu
+        <code>main(["report", "Bret"])</code>. Odpovede do <code>README.md</code> si v editore môžete zapísať ako
+        komentáre.
+      </p>
+      <p data-lang="en" hidden>
+        The editor runs the real <code>httpx</code>, which is downloaded the first time code with
+        <code>import httpx</code> runs. The browser sends the requests to JSONPlaceholder, so the editor needs an
+        internet connection. The browser replaces the <code>User-Agent</code> header with its own. The offline
+        fixtures <code>sample_users.json</code> and <code>sample_todos.json</code> are next to the program in the
+        editor. There is no command line in the editor, so the command <code>python task_report.py report Bret</code>
+        corresponds to the call <code>main(["report", "Bret"])</code>. You can write the answers for
+        <code>README.md</code> as comments in the editor.
+      </p>
     </section>
 
     <section class="worksheet-section">
@@ -89,6 +120,7 @@ python task_report.py --help`}</code></pre>
 Status: 200
 Content-Type: application/json; charset=utf-8
 Top-level JSON: list`}</code></pre>
+      <PythonPlayground exercise="05" task="01" />
     </section>
 
     <section class="worksheet-task">
@@ -110,6 +142,7 @@ Top-level JSON: list`}</code></pre>
 
 def parse_todo(data: dict) -> Todo:
     ...`}</code></pre>
+      <PythonPlayground exercise="05" task="02" />
     </section>
 
     <section class="worksheet-task">
@@ -128,6 +161,7 @@ def parse_todo(data: dict) -> Todo:
       <pre class="expected-output"><code>{`Hľadanie: Bret
 Nájdené: Leanne Graham (@Bret)
 E-mail: Sincere@april.biz`}</code></pre>
+      <PythonPlayground exercise="05" task="03" />
     </section>
 
     <section class="worksheet-task">
@@ -146,6 +180,7 @@ E-mail: Sincere@april.biz`}</code></pre>
       <pre class="expected-output"><code>{`Query route: 20 úloh
 Nested route: 20 úloh
 Rovnaké ID: áno`}</code></pre>
+      <PythonPlayground exercise="05" task="04" />
     </section>
 
     <section class="worksheet-task">
@@ -163,6 +198,7 @@ Otvorené: 9
   - delectus aut autem
   - quis ut nam facilis et officia qui
   - fugiat veniam minus`}</code></pre>
+      <PythonPlayground exercise="05" task="05" />
     </section>
 
     <section class="worksheet-task">
@@ -178,6 +214,7 @@ Otvorené: 9
     def get_users(self) -> list[User]: ...
     def get_user_todos(self, user_id: int) -> list[Todo]: ...
     def create_todo(self, user_id: int, title: str) -> Todo: ...`}</code></pre>
+      <PythonPlayground exercise="05" task="06" />
     </section>
 
     <section class="worksheet-task">
@@ -199,6 +236,7 @@ Otvorené: 9
       <pre class="expected-output"><code>{`Chyba API: používateľ 9999 neexistuje (HTTP 404).
 Chyba siete: služba momentálne nie je dostupná.
 Chyba dát: odpoveď nemá očakávanú štruktúru.`}</code></pre>
+      <PythonPlayground exercise="05" task="07" />
     </section>
 
     <section class="worksheet-task">
@@ -220,6 +258,7 @@ Chyba dát: odpoveď nemá očakávanú štruktúru.`}</code></pre>
     "title": title,
     "completed": False,
 }`}</code></pre>
+      <PythonPlayground exercise="05" task="08" />
     </section>
 
     <section class="worksheet-task">
@@ -235,6 +274,7 @@ Chyba dát: odpoveď nemá očakávanú štruktúru.`}</code></pre>
       <div data-lang="en" hidden>
         <p>PATCH an existing todo by changing only <code>completed</code>, then DELETE it. Predict the statuses from the documentation before running the requests. Compare request body, response body and a later GET, then explain the difference between an HTTP success and persistent state.</p>
       </div>
+      <PythonPlayground exercise="05" task="09" />
     </section>
 
     <section class="worksheet-task">
@@ -260,6 +300,7 @@ python task_report.py report Bret --offline`}</code></pre>
       <div data-lang="en" hidden>
         <p>Finish <code>task_report.py</code> as a usable CLI with argparse subcommands, <code>User</code> and <code>Todo</code> models, one shared HTTP client, separated request/parsing/calculation/formatting code, readable expected errors and an offline mode based on the supplied fixtures.</p>
       </div>
+      <PythonPlayground exercise="05" task="10" />
     </section>
 
     <section class="worksheet-section">

@@ -362,7 +362,8 @@ const id = `exercise-${exercise}-task-${task}`;
       const messages = {
         input: t("playground.inputUnsupported"),
         tkUnsupported: t("playground.tkUnsupported"),
-        breakpoint: t("playground.breakpoint")
+        breakpoint: t("playground.breakpoint"),
+        packageError: t("playground.packageError")
       };
       const result = await runner.run(owner, editor.value, messages, workspace, {
         onOutput: (stream, text) => {

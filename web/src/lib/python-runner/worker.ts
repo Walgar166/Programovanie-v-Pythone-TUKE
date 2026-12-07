@@ -15,6 +15,10 @@ type PyodideInterface = {
   version: string;
   runPython: (code: string) => unknown;
   globals: { get: (name: string) => unknown };
+  loadPackagesFromImports: (
+    code: string,
+    options: { messageCallback: (message: string) => void; errorCallback: (message: string) => void }
+  ) => Promise<unknown>;
   FS: { mkdirTree: (path: string) => void; writeFile: (path: string, data: string) => void };
   setStdout: (options: StreamHandler) => void;
   setStderr: (options: StreamHandler) => void;
@@ -239,13 +243,33 @@ function beginOutput(id: number) {
   truncated = false;
 }
 
-function run(id: number, code: string, messages: RunMessages, files: Record<string, string>) {
+// Packages that are part of the Pyodide distribution (e.g. httpx in Exercise 05) are
+// downloaded from the same CDN the first time a program imports them.
+async function loadImportedPackages(code: string, messages: RunMessages) {
+  if (!pyodide) return;
+
+  const failures: string[] = [];
+  try {
+    await pyodide.loadPackagesFromImports(code, {
+      messageCallback: () => {},
+      errorCallback: (message) => failures.push(message)
+    });
+  } catch (error) {
+    failures.push(error instanceof Error ? error.message : String(error));
+  }
+  if (failures.length > 0) {
+    post({ type: "output", id: currentRunId, stream: "stderr", text: `${messages.packageError}\n` });
+  }
+}
+
+async function run(id: number, code: string, messages: RunMessages, files: Record<string, string>) {
   if (!runProgram) {
     post({ type: "done", id, status: "error" });
     return;
   }
 
   beginOutput(id);
+  await loadImportedPackages(code, messages);
   let status: RunStatus = "error";
   try {
     status = String(runProgram(code, JSON.stringify(messages), JSON.stringify(files))) as RunStatus;
@@ -267,6 +291,6 @@ function handleGuiEvent(id: number, event: GuiEvent) {
 scope.addEventListener("message", (event) => {
   const message = event.data;
   if (message.type === "init") void init(message.indexURL);
-  if (message.type === "run") run(message.id, message.code, message.messages, message.files);
+  if (message.type === "run") void run(message.id, message.code, message.messages, message.files);
   if (message.type === "gui-event") handleGuiEvent(message.id, message.event);
 });

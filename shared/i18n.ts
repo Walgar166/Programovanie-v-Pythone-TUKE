@@ -132,6 +132,10 @@ export const uiTranslations = {
     sk: "breakpoint() na riadku {line} vo funkcii {function}: online editor program nezastaví, vypíše lokálne premenné:",
     en: "breakpoint() at line {line} in {function}: the online editor does not pause the program; local variables:"
   },
+  "playground.packageError": {
+    sk: "Balík importovaný v kóde sa nepodarilo stiahnuť. Skontrolujte pripojenie na internet a skúste to znova.",
+    en: "A package imported by the code could not be downloaded. Check your internet connection and try again."
+  },
   "playground.inputUnsupported": {
     sk: "input() v editore na stránke nie je podporovaný. Vstupné dáta zapíšte priamo do kódu.",
     en: "input() is not supported in the in-page editor. Put the input data directly in the code."

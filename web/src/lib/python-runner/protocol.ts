@@ -8,6 +8,8 @@ export type RunMessages = {
   tkUnsupported: string;
   /** Printed by breakpoint(); `{line}` and `{function}` are replaced. */
   breakpoint: string;
+  /** Printed when a package imported by the program (e.g. httpx) cannot be downloaded. */
+  packageError: string;
 };
 
 /** A user action in the simplified tkinter window, together with the current widget values. */

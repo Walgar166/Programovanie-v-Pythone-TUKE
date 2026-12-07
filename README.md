@@ -141,7 +141,7 @@ Existujúce URL sa nemenia. Prepnutie jazyka zachová aktuálnu stránku, hash a
 - `scripts/validate.ts` kontroluje štruktúru, metadata, slajdy a Python ukážky.
 - `scripts/render-presentations.mjs` renderuje PPTX do obrázkov pre webový viewer.
 - `shared/i18n.ts` obsahuje jazykový model, shared UI preklady a centrálne anglické názvy týždňov.
-- `web/src/components/PythonPlayground.astro` je editor na spúšťanie Pythonu priamo v cvičení (Pyodide, pre GUI úlohy so zjednodušeným `tkinter`; pozri `docs/architecture.md`).
+- `web/src/components/PythonPlayground.astro` je editor na spúšťanie Pythonu priamo v cvičení (Pyodide, pre GUI úlohy so zjednodušeným `tkinter`, pre HTTP úlohy so skutočným `httpx`; pozri `docs/architecture.md`).
 - `exercises/exercise-XX/playground/` obsahuje začiatočný kód editorov (`task_YY.sk.py`, `task_YY.en.py`).
 - `docs/` dokumentuje rozhodnutia a workflow.
 

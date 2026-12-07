@@ -16,6 +16,10 @@ const warnings: string[] = [];
 
 const TKINTER_SHIM_DIR = path.join(process.cwd(), "web", "src", "lib", "python-runner");
 
+// Exit code of PLAYGROUND_RUNNER when the code imports a third-party package (e.g. httpx)
+// that the local Python does not have; the editor downloads it from Pyodide instead.
+const MISSING_PACKAGE_EXIT_CODE = 3;
+
 // Runs a file as __main__ with the editor's tkinter first on sys.path; reaching mainloop() is a success.
 const PLAYGROUND_RUNNER = [
   "import os",
@@ -27,6 +31,13 @@ const PLAYGROUND_RUNNER = [
   "sys.argv = [path]",
   "try:",
   "    runpy.run_path(path, run_name='__main__')",
+  "except ModuleNotFoundError as error:",
+  "    top = (error.name or '').split('.')[0]",
+  "    local = os.path.exists(top) or os.path.exists(top + '.py')",
+  "    if not top or top in sys.stdlib_module_names or local:",
+  "        raise",
+  "    print(top)",
+  `    sys.exit(${MISSING_PACKAGE_EXIT_CODE})`,
   "except BaseException as error:",
   "    if type(error).__name__ != '_MainloopStarted':",
   "        raise"
@@ -196,6 +207,7 @@ function validatePythonExampleFiles() {
 function validatePlaygroundFiles(python: PythonCommand) {
   const exercisesRoot = path.join(process.cwd(), "exercises");
   if (!fs.existsSync(exercisesRoot)) return;
+  const missingPackages = new Set<string>();
 
   for (const entry of fs.readdirSync(exercisesRoot, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
@@ -216,10 +228,15 @@ function validatePlaygroundFiles(python: PythonCommand) {
           fs.cpSync(source, path.join(workDir, relativePath), { recursive: true });
         }
 
+        // Like in the editor, the program runs as main.py next to the test files,
+        // so Path(__file__).parent points to them.
+        const programPath = path.join(workDir, "main.py");
+        fs.copyFileSync(filePath, programPath);
+
         // -I isolates the run from the project; -X utf8 keeps Unicode output working on Windows consoles.
         // The editor's simplified tkinter is imported instead of the real one, so GUI exercises
         // end at mainloop() like in the browser instead of opening a window.
-        const result = spawnSync(python.command, [...python.args, "-I", "-X", "utf8", "-c", PLAYGROUND_RUNNER, TKINTER_SHIM_DIR, filePath], {
+        const result = spawnSync(python.command, [...python.args, "-I", "-X", "utf8", "-c", PLAYGROUND_RUNNER, TKINTER_SHIM_DIR, programPath], {
           cwd: workDir,
           encoding: "utf8",
           timeout: 10000
@@ -227,6 +244,8 @@ function validatePlaygroundFiles(python: PythonCommand) {
 
         if (result.error) {
           errors.push(`${filePath}: spustenie zlyhalo (${result.error.message})`);
+        } else if (result.status === MISSING_PACKAGE_EXIT_CODE) {
+          missingPackages.add(result.stdout.trim());
         } else if (result.status !== 0) {
           errors.push(`${filePath}: kód editora skončil chybou\n${result.stderr || result.stdout}`);
         }
@@ -234,6 +253,10 @@ function validatePlaygroundFiles(python: PythonCommand) {
         fs.rmSync(workDir, { recursive: true, force: true });
       }
     }
+  }
+
+  for (const name of missingPackages) {
+    warnings.push(`balík ${name} nie je v lokálnom Pythone nainštalovaný, kód editora, ktorý ho importuje, sa overil iba syntakticky`);
   }
 }
 

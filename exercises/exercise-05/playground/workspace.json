@@ -1,0 +1,3 @@
+{
+  "copy": ["sample_users.json", "sample_todos.json"]
+}
